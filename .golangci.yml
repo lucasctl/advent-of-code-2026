@@ -1,0 +1,26 @@
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - errorlint # wrapped errors compared with errors.Is / errors.As
+    - gocritic
+    - intrange # for i := range n
+    - misspell
+    - perfsprint
+    - unconvert
+    - usestdlibvars
+  settings:
+    errcheck:
+      exclude-functions: # printing to stdout/stderr in a CLI
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    gocritic:
+      disabled-checks:
+        - ifElseChain # long if/else chains are normal in puzzle code
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports

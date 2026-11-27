@@ -1,0 +1,19 @@
+# Puzzle inputs: AoC asks that these are never shared
+inputs/
+*.input.txt
+
+# Build and profiling output
+/bin/
+*.test
+*.prof
+*.out
+
+# Local tool state
+.claude/settings.local.json
+.superpowers/
+.DS_Store
+.idea/
+.vscode/
+
+# direnv (keep only op read calls in it, never the raw cookie)
+.envrc
