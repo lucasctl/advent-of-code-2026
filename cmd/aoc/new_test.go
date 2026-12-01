@@ -27,7 +27,7 @@ func TestNewDay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"package day07", "const day = 7", "func BenchmarkPart1"} {
+	for _, want := range []string{"package day07", "const day = 7", "aoc.Run(t, day, Part1, Part2, cases)", "func BenchmarkPart1"} {
 		if !strings.Contains(string(test), want) {
 			t.Errorf("day07_test.go missing %q", want)
 		}

@@ -1,7 +1,6 @@
 package day04
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/lucasctl/advent-of-code-2026/internal/aoc"
@@ -9,49 +8,30 @@ import (
 
 const day = 4
 
-// Paste the example from the puzzle page and its answers here. Tests skip
-// while an answer is 0, so fill part2 in once you reach it.
-var examples = []struct {
-	name         string
-	input        string
-	part1, part2 int
-}{
-	{
-		name: "example",
-		input: `
-`,
-	},
+// Paste the example from the puzzle page here. The leading newline is
+// stripped, so the text starts on its own line. Delete the nolint line once a
+// row below uses it.
+//
+//nolint:unused // only the commented rows below use it so far
+var example = `
+`
+
+// One row per check. A part with no row is not checked, so fill them in as you
+// go: example rows while you work, a real row once the site accepts your
+// answer. 0 (or "") is a real answer, not a placeholder. Want takes an int or
+// a string, whatever the part returns.
+//
+// Real rows read inputs/day04.txt and skip when it is missing, as in CI.
+// Give a row a Name to tell two apart, e.g. a second example.
+var cases = []aoc.Case{
+	// {Part: 1, Input: example, Want: 0},
+	// {Part: 1, Real: true, Want: 0},
+	// {Part: 2, Input: example, Want: 0},
+	// {Part: 2, Real: true, Want: 0},
 }
 
-// Your accepted answers. They keep the day honest when you refactor later.
-// 0 means not solved yet, and the test skips.
-const (
-	answer1 = 0
-	answer2 = 0
-)
-
-func TestPart1Example(t *testing.T) {
-	for _, ex := range examples {
-		t.Run(ex.name, func(t *testing.T) {
-			aoc.Check(t, Part1, strings.TrimPrefix(ex.input, "\n"), ex.part1)
-		})
-	}
-}
-
-func TestPart2Example(t *testing.T) {
-	for _, ex := range examples {
-		t.Run(ex.name, func(t *testing.T) {
-			aoc.Check(t, Part2, strings.TrimPrefix(ex.input, "\n"), ex.part2)
-		})
-	}
-}
-
-func TestPart1(t *testing.T) {
-	aoc.Check(t, Part1, aoc.TestInput(t, day), answer1)
-}
-
-func TestPart2(t *testing.T) {
-	aoc.Check(t, Part2, aoc.TestInput(t, day), answer2)
+func TestDay(t *testing.T) {
+	aoc.Run(t, day, Part1, Part2, cases)
 }
 
 func BenchmarkPart1(b *testing.B) {

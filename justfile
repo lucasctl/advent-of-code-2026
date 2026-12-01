@@ -28,9 +28,9 @@ fetch day:
 test day="":
     #!/usr/bin/env sh
     if [ -z "{{ day }}" ]; then
-        go test ./...
+        go tool gotestsum --format pkgname ./...
     else
-        go test -v "./days/day$(printf %02d {{ day }})/"
+        go tool gotestsum --format testdox "./days/day$(printf %02d {{ day }})/"
     fi
 
 # Re-run a day's tests whenever a file changes (needs watchexec)

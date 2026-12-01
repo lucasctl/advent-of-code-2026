@@ -50,13 +50,13 @@ The cookie lasts about a month, so one login covers the event.
 Puzzles unlock at midnight EST, which is 05:00 UTC.
 
 1. `just today` downloads today's input and runs the empty stubs. `just fetch 3` does the download for a given day.
-2. Paste the example from the puzzle page into `examples` in `days/day03/day03_test.go`, with its expected answer.
+2. Paste the example from the puzzle page into `example` in `days/day03/day03_test.go`, then add a row to `cases` with its expected answer, e.g. `{Part: 1, Input: example, Want: 42}`.
 3. Write `Part1` in `days/day03/day03.go` and run `just test 3` until the example passes. `just watch 3` reruns the tests on every save if you have [watchexec](https://github.com/watchexec/watchexec).
 4. `just run 3 1` prints the answer for your real input. Submit it on the site.
-5. Once it's accepted, put it in `answer1` in the test file. From then on the test catches any refactor that breaks the day.
+5. Once it's accepted, add a row for your real input, `{Part: 1, Real: true, Want: 1234}`. From then on the test catches any refactor that breaks the day.
 6. Same again for part 2, then `just bench 3` if you want to see how fast it is.
 
-Tests skip instead of failing while an example or answer is still empty, so a half-done day doesn't turn CI red.
+A part with no row in `cases` is simply not checked, and `0` is a real answer like any other. A row whose example text is still empty, or whose real input isn't fetched (always the case in CI), skips instead of failing, so a half-done day doesn't turn CI red.
 
 ## Commands
 
@@ -85,7 +85,7 @@ internal/aoc/     shared helpers: input loading, Lines, Ints, Grid, Point
 inputs/           your puzzle inputs (gitignored, never committed)
 ```
 
-Each part has the signature `func(input string) int`. When a puzzle wants text as the answer, change that part to return `string`. In the test file, change the matching `part1` or `part2` field in `examples` to `string` too, and set its `answer` constant to `""`. The registry, the runner and `aoc.Check` handle either type.
+Each part has the signature `func(input string) int`. When a puzzle wants text as the answer, change that part to return `string`. In the test file, give the matching rows a string `Want`. The registry, the runner and `aoc.Run` handle either type.
 
 The helpers in `internal/aoc` cover the boring parsing: `Lines` splits input and drops the trailing newline, `Blocks` splits it on blank lines, `Ints` pulls every number out of a string (a dash between digits counts as a range, so `10-14` gives 10 and 14), and `ParseGrid` gives you a `Grid` with `In`, `At` and `Find`. `Point`, `Dirs4` and `Dirs8` handle neighbours.
 
