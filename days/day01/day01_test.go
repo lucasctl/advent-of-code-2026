@@ -1,11 +1,9 @@
 package day01
 
 import (
-	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/lucasctl/advent-of-code-2026/internal/aoc"
 )
@@ -66,30 +64,6 @@ func BenchmarkPart2(b *testing.B) {
 	for b.Loop() {
 		Part2(input)
 	}
-}
-
-func TestParseIntegers(t *testing.T) {
-	tests := []struct {
-		name  string
-		input string
-		want  []int
-	}{
-		{name: "one per line", input: "1\n2\n3", want: []int{1, 2, 3}},
-		{name: "trailing newline", input: "4\n5\n", want: []int{4, 5}},
-		{name: "empty", input: "", want: nil},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got, err := parseIntegers(tt.input)
-			require.NoError(t, err)
-			assert.Equal(t, tt.want, got)
-		})
-	}
-}
-
-func TestParseIntegersInvalid(t *testing.T) {
-	_, err := parseIntegers("1\nabc\n3")
-	assert.ErrorIs(t, err, strconv.ErrSyntax)
 }
 
 func TestCountFrequency(t *testing.T) {

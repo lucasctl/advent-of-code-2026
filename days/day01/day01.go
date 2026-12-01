@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strconv"
-	"strings"
+
+	"github.com/lucasctl/advent-of-code-2026/internal/aoc"
 )
 
 // Part1 returns the product of the three most frequent values.
@@ -25,14 +25,10 @@ func Part2(input string) int {
 }
 
 // ranked parses the input and returns its distinct values, most frequent
-// first. It panics on malformed input or fewer than 3 distinct values, which
-// here means a bug, not a user error.
+// first. It panics on fewer than 3 distinct values, which here means a bug,
+// not a user error.
 func ranked(input string) []int {
-	values, err := parseIntegers(input)
-	if err != nil {
-		panic(err)
-	}
-	r := sortedByFrequency(values)
+	r := sortedByFrequency(aoc.Ints(input))
 	if len(r) < 3 {
 		panic(fmt.Sprintf("need at least 3 distinct values, got %d", len(r)))
 	}
@@ -46,19 +42,6 @@ func product(ns []int) int {
 		p *= n
 	}
 	return p
-}
-
-// parseIntegers reads whitespace-separated integers.
-func parseIntegers(input string) ([]int, error) {
-	var values []int
-	for field := range strings.FieldsSeq(input) {
-		n, err := strconv.Atoi(field)
-		if err != nil {
-			return nil, fmt.Errorf("invalid integer %q: %w", field, err)
-		}
-		values = append(values, n)
-	}
-	return values, nil
 }
 
 // countFrequency maps each value to how many times it appears.
