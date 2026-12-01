@@ -47,9 +47,7 @@ var example = `
 // Give a row a Name to tell two apart, e.g. a second example.
 var cases = []aoc.Case{
 	{Part: 1, Input: example, Want: 186276},
-	// {Part: 1, Real: true, Want: 0},
-	// {Part: 2, Input: example, Want: 0},
-	// {Part: 2, Real: true, Want: 0},
+	{Part: 2, Input: example, Want: 193050},
 }
 
 func TestDay(t *testing.T) {

@@ -12,28 +12,40 @@ import (
 	"strings"
 )
 
-// Part1 returns the product of the three most frequent values in the input.
-// It panics on malformed input, which here means a bug, not a user error.
+// Part1 returns the product of the three most frequent values.
 func Part1(input string) int {
+	r := ranked(input)
+	return product(r[:3])
+}
+
+// Part2 returns the product of the three least frequent values.
+func Part2(input string) int {
+	r := ranked(input)
+	return product(r[len(r)-3:])
+}
+
+// ranked parses the input and returns its distinct values, most frequent
+// first. It panics on malformed input or fewer than 3 distinct values, which
+// here means a bug, not a user error.
+func ranked(input string) []int {
 	values, err := parseIntegers(input)
 	if err != nil {
 		panic(err)
 	}
-	ranked := sortedByFrequency(values)
-	if len(ranked) < 3 {
-		panic(fmt.Sprintf("need at least 3 distinct values, got %d", len(ranked)))
+	r := sortedByFrequency(values)
+	if len(r) < 3 {
+		panic(fmt.Sprintf("need at least 3 distinct values, got %d", len(r)))
 	}
-
-	product := 1
-	for _, n := range ranked[:3] {
-		product *= n
-	}
-	return product
+	return r
 }
 
-// Part2 is not solved yet.
-func Part2(input string) int {
-	return 0
+// product multiplies the values together. The product of none is 1.
+func product(ns []int) int {
+	p := 1
+	for _, n := range ns {
+		p *= n
+	}
+	return p
 }
 
 // parseIntegers reads whitespace-separated integers.
