@@ -78,7 +78,7 @@ func TestParseIntegers(t *testing.T) {
 	}{
 		{name: "one per line", input: "1\n2\n3", want: []int{1, 2, 3}},
 		{name: "trailing newline", input: "4\n5\n", want: []int{4, 5}},
-		{name: "empty", input: "", want: []int{}},
+		{name: "empty", input: "", want: nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
