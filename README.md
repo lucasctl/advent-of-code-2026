@@ -9,7 +9,7 @@ My solutions to [Advent of Code 2026](https://adventofcode.com/2026), in Go. Lik
 | Day | Part 1 | Part 2 | Notes |
 | ----: | :------: | :------: | ------- |
 | [1](https://adventofcode.com/2026/day/1) | ⭐ | ⭐ | map + sort by frequency |
-| [2](https://adventofcode.com/2026/day/2) | | | |
+| [2](https://adventofcode.com/2026/day/2) | ⭐ | ⭐ | modular wheel distance + greedy farthest pick |
 | [3](https://adventofcode.com/2026/day/3) | | | |
 | [4](https://adventofcode.com/2026/day/4) | | | |
 | [5](https://adventofcode.com/2026/day/5) | | | |
