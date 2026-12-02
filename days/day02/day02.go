@@ -3,70 +3,77 @@
 // Puzzle: https://adventofcode.com/2026/day/2
 package day02
 
-// Constant with mapping of letters to numbers
-var letterToNumber = map[string]int{
-	"r": 0,
-	"o": 1,
-	"y": 2,
-	"g": 3,
-	"b": 4,
-	"v": 5,
+import (
+	"fmt"
+	"strings"
+)
+
+// colours lists the colour letters in their order on the wheel.
+const colours = "roygbv"
+
+// position returns the wheel position of colour letter c.
+func position(c rune) int {
+	i := strings.IndexRune(colours, c)
+	if i < 0 {
+		panic(fmt.Sprintf("day02: unknown colour %q", c))
+	}
+	return i
 }
 
-func distance(from int, to int) int {
-	return ((to-from-1)%6+6)%6 + 1
+// distance is the number of steps forward from one position to another,
+// always between 1 and len(colours).
+func distance(from, to int) int {
+	n := len(colours)
+	return ((to-from-1)%n+n)%n + 1
 }
 
 // Part1 solves the first half of the puzzle.
 func Part1(input string) int {
-	current := 0
-	totalDistance := 0
-	for _, letter := range input {
-		next := letterToNumber[string(letter)]
-		distance := distance(current, next)
+	current, total := 0, 0
+	for _, c := range input {
+		next := position(c)
+		total += distance(current, next)
 		current = next
-		totalDistance += distance
 	}
-	return totalDistance
+	return total
 }
 
-func getFrequency(input string) map[int]int {
-	frequency := make(map[int]int)
-	for _, letter := range input {
-		frequency[letterToNumber[string(letter)]]++
+// countColours counts how often each wheel position appears in input.
+func countColours(input string) map[int]int {
+	counts := make(map[int]int)
+	for _, c := range input {
+		counts[position(c)]++
 	}
-	return frequency
+	return counts
 }
 
-func preferredNext(current int, frequency map[int]int) int {
-	maxDistance := -1
-	preferredNext := -1
-	for _, next := range letterToNumber {
-		if frequency[next] > 0 {
-			dist := distance(current, next)
-			if dist > maxDistance {
-				maxDistance = dist
-				preferredNext = next
-			}
+// preferredNext picks the remaining position farthest from current.
+// Ties go to the lowest position.
+func preferredNext(current int, counts map[int]int) int {
+	best, bestDist := -1, -1
+	for next := range len(colours) {
+		if counts[next] == 0 {
+			continue
+		}
+		if d := distance(current, next); d > bestDist {
+			best, bestDist = next, d
 		}
 	}
-	return preferredNext
+	return best
 }
 
 // Part2 solves the second half, unlocked after Part1 is accepted.
 func Part2(input string) int {
-	frequency := getFrequency(input)
-	current := 0
-	totalDistance := 0
-	for len(frequency) > 0 {
-		next := preferredNext(current, frequency)
-		distance := distance(current, next)
+	counts := countColours(input)
+	current, total := 0, 0
+	for len(counts) > 0 {
+		next := preferredNext(current, counts)
+		total += distance(current, next)
 		current = next
-		totalDistance += distance
-		frequency[next]--
-		if frequency[next] == 0 {
-			delete(frequency, next)
+		counts[next]--
+		if counts[next] == 0 {
+			delete(counts, next)
 		}
 	}
-	return totalDistance
+	return total
 }
