@@ -7,17 +7,24 @@ type Point struct{ X, Y int }
 // Add returns p moved by q.
 func (p Point) Add(q Point) Point { return Point{p.X + q.X, p.Y + q.Y} }
 
+// Multiply a point by a scalar.
+func (p Point) Mul(s int) Point { return Point{p.X * s, p.Y * s} }
+
 var (
 	// Up, Right, Down and Left are unit steps.
-	Up    = Point{0, -1}
-	Right = Point{1, 0}
-	Down  = Point{0, 1}
-	Left  = Point{-1, 0}
+	Up        = Point{0, -1}
+	Right     = Point{1, 0}
+	Down      = Point{0, 1}
+	Left      = Point{-1, 0}
+	UpLeft    = Point{-1, -1}
+	UpRight   = Point{1, -1}
+	DownRight = Point{1, 1}
+	DownLeft  = Point{-1, 1}
 
 	// Dirs4 lists the orthogonal neighbours in clockwise order from Up.
 	Dirs4 = [4]Point{Up, Right, Down, Left}
 	// Dirs8 adds the diagonals, still clockwise from Up.
-	Dirs8 = [8]Point{Up, {1, -1}, Right, {1, 1}, Down, {-1, 1}, Left, {-1, -1}}
+	Dirs8 = [8]Point{Up, UpRight, Right, DownRight, Down, DownLeft, Left, UpLeft}
 )
 
 // Grid is a rectangular block of characters, indexed as Cells[y][x].

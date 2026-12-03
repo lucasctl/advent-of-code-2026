@@ -39,6 +39,9 @@ func TestPoint(t *testing.T) {
 			t.Errorf("Dirs4 has non-orthogonal step %v", d)
 		}
 	}
+	if got := (Point{1, 2}).Mul(3); got != (Point{3, 6}) {
+		t.Errorf("Mul = %v", got)
+	}
 }
 
 func abs(n int) int {
