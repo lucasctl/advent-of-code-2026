@@ -134,15 +134,15 @@ func TestCountSquares(t *testing.T) {
 		p     aoc.Point
 		want  int
 	}{
-		{name: "edges", input: example1, p: aoc.Point{0, 0}, want: 1},
-		{name: "inner", input: example1, p: aoc.Point{1, 1}, want: 1},
-		{name: "multiple", input: example3, p: aoc.Point{0, 0}, want: 4},
-		{name: "tee", input: example2, p: aoc.Point{0, 0}, want: 2},
+		{name: "edges", input: example1, p: aoc.Point{X: 0, Y: 0}, want: 1},
+		{name: "inner", input: example1, p: aoc.Point{X: 1, Y: 1}, want: 1},
+		{name: "multiple", input: example3, p: aoc.Point{X: 0, Y: 0}, want: 4},
+		{name: "tee", input: example2, p: aoc.Point{X: 0, Y: 0}, want: 2},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			grid := aoc.ParseGrid(tt.input)
-			got := countSquares(aoc.Point{0, 0}, grid)
+			got := countSquares(aoc.Point{X: 0, Y: 0}, grid)
 			assert.Equal(t, tt.want, got)
 		})
 	}

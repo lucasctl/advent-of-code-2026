@@ -11,9 +11,9 @@ import (
 func Part1(input string) int {
 	grid := aoc.ParseGrid(input)
 	count := 0
-	for y := 0; y < grid.H; y++ {
-		for x := 0; x < grid.W; x++ {
-			count += countSquares(aoc.Point{x, y}, grid)
+	for y := range grid.H {
+		for x := range grid.W {
+			count += countSquares(aoc.Point{X: x, Y: y}, grid)
 		}
 	}
 	return count
@@ -23,9 +23,9 @@ func Part1(input string) int {
 func Part2(input string) int {
 	grid := aoc.ParseGrid(input)
 	count := 0
-	for y := 0; y < grid.H; y++ {
-		for x := 0; x < grid.W; x++ {
-			count += CountSquaresWithRotation(aoc.Point{x, y}, grid)
+	for y := range grid.H {
+		for x := range grid.W {
+			count += CountSquaresWithRotation(aoc.Point{X: x, Y: y}, grid)
 		}
 	}
 	return count
@@ -39,7 +39,7 @@ func countSquares(p aoc.Point, grid aoc.Grid) int {
 	diagonal := p.Add(aoc.DownRight)
 
 	for grid.In(diagonal) {
-		if grid.At(diagonal) == '#' && grid.At(aoc.Point{p.X, diagonal.Y}) == '#' && grid.At(aoc.Point{diagonal.X, p.Y}) == '#' {
+		if grid.At(diagonal) == '#' && grid.At(aoc.Point{X: p.X, Y: diagonal.Y}) == '#' && grid.At(aoc.Point{X: diagonal.X, Y: p.Y}) == '#' {
 			count++
 		}
 		diagonal = diagonal.Add(aoc.DownRight)
@@ -52,8 +52,8 @@ func isSquareInGrid(p0, vector aoc.Point, grid aoc.Grid) bool {
 		return false
 	}
 	p1 := p0.Add(vector)
-	p2 := p1.Add(aoc.Point{-vector.Y, vector.X})
-	p3 := p0.Add(aoc.Point{-vector.Y, vector.X})
+	p2 := p1.Add(aoc.Point{X: -vector.Y, Y: vector.X})
+	p3 := p0.Add(aoc.Point{X: -vector.Y, Y: vector.X})
 	return grid.In(p1) && grid.In(p2) && grid.In(p3) && grid.At(p1) == '#' && grid.At(p2) == '#' && grid.At(p3) == '#'
 }
 
@@ -65,8 +65,8 @@ func CountSquaresWithRotation(p aoc.Point, grid aoc.Grid) int {
 	}
 
 	for x := 1; x < grid.W; x++ {
-		for y := 0; y < grid.H; y++ {
-			if isSquareInGrid(p, aoc.Point{x, y}, grid) {
+		for y := range grid.H {
+			if isSquareInGrid(p, aoc.Point{X: x, Y: y}, grid) {
 				count++
 			}
 		}
