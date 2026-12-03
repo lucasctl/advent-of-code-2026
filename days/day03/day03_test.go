@@ -9,11 +9,6 @@ import (
 
 const day = 3
 
-// Paste the example from the puzzle page here. The leading newline is
-// stripped, so the text starts on its own line. Delete the nolint line once a
-// row below uses it.
-//
-//nolint:unused // only the commented rows below use it so far
 var example1 = `#..#
 .##.
 .##.
@@ -88,13 +83,6 @@ var example10 = `#######
 #######
 #######`
 
-// One row per check. A part with no row is not checked, so fill them in as you
-// go: example rows while you work, a real row once the site accepts your
-// answer. 0 (or "") is a real answer, not a placeholder. Want takes an int or
-// a string, whatever the part returns.
-//
-// Real rows read inputs/day03.txt and skip when it is missing, as in CI.
-// Give a row a Name to tell two apart, e.g. a second example.
 var cases = []aoc.Case{
 	{Part: 1, Input: example1, Want: 2},
 	{Part: 1, Input: example2, Want: 5},
@@ -142,7 +130,7 @@ func TestCountSquares(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			grid := aoc.ParseGrid(tt.input)
-			got := countSquares(aoc.Point{X: 0, Y: 0}, grid)
+			got := countSquares(tt.p, grid)
 			assert.Equal(t, tt.want, got)
 		})
 	}

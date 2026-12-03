@@ -8,68 +8,56 @@ import (
 )
 
 // Part1 solves the first half of the puzzle.
-func Part1(input string) int {
-	grid := aoc.ParseGrid(input)
-	count := 0
-	for y := range grid.H {
-		for x := range grid.W {
-			count += countSquares(aoc.Point{X: x, Y: y}, grid)
-		}
-	}
-	return count
-}
+func Part1(input string) int { return sum(input, countSquares) }
 
 // Part2 solves the second half, unlocked after Part1 is accepted.
-func Part2(input string) int {
+func Part2(input string) int { return sum(input, countRotated) }
+
+// sum adds up count over every cell of the grid.
+func sum(input string, count func(aoc.Point, aoc.Grid) int) int {
 	grid := aoc.ParseGrid(input)
-	count := 0
+	total := 0
 	for y := range grid.H {
 		for x := range grid.W {
-			count += CountSquaresWithRotation(aoc.Point{X: x, Y: y}, grid)
+			total += count(aoc.Point{X: x, Y: y}, grid)
 		}
 	}
-	return count
+	return total
 }
+
+// filled reports whether p is inside the grid and holds a '#'.
+func filled(p aoc.Point, grid aoc.Grid) bool { return grid.In(p) && grid.At(p) == '#' }
 
 func countSquares(p aoc.Point, grid aoc.Grid) int {
-	count := 0
-	if !grid.In(p) || grid.At(p) != '#' {
+	if !filled(p, grid) {
 		return 0
 	}
-	diagonal := p.Add(aoc.DownRight)
-
-	for grid.In(diagonal) {
-		if grid.At(diagonal) == '#' && grid.At(aoc.Point{X: p.X, Y: diagonal.Y}) == '#' && grid.At(aoc.Point{X: diagonal.X, Y: p.Y}) == '#' {
+	count := 0
+	for d := p.Add(aoc.DownRight); grid.In(d); d = d.Add(aoc.DownRight) {
+		if filled(d, grid) && filled(aoc.Point{X: p.X, Y: d.Y}, grid) && filled(aoc.Point{X: d.X, Y: p.Y}, grid) {
 			count++
 		}
-		diagonal = diagonal.Add(aoc.DownRight)
 	}
 	return count
 }
 
-func isSquareInGrid(p0, vector aoc.Point, grid aoc.Grid) bool {
-	if !grid.In(p0) || grid.At(p0) != '#' {
-		return false
-	}
-	p1 := p0.Add(vector)
-	p2 := p1.Add(aoc.Point{X: -vector.Y, Y: vector.X})
-	p3 := p0.Add(aoc.Point{X: -vector.Y, Y: vector.X})
-	return grid.In(p1) && grid.In(p2) && grid.In(p3) && grid.At(p1) == '#' && grid.At(p2) == '#' && grid.At(p3) == '#'
-}
-
-func CountSquaresWithRotation(p aoc.Point, grid aoc.Grid) int {
-	count := 0
-
-	if !grid.In(p) || grid.At(p) != '#' {
+func countRotated(p aoc.Point, grid aoc.Grid) int {
+	if !filled(p, grid) {
 		return 0
 	}
-
+	count := 0
 	for x := 1; x < grid.W; x++ {
 		for y := range grid.H {
-			if isSquareInGrid(p, aoc.Point{X: x, Y: y}, grid) {
+			if isSquare(p, aoc.Point{X: x, Y: y}, grid) {
 				count++
 			}
 		}
 	}
 	return count
+}
+
+func isSquare(p0, vector aoc.Point, grid aoc.Grid) bool {
+	side := aoc.Point{X: -vector.Y, Y: vector.X}
+	p1 := p0.Add(vector)
+	return filled(p0, grid) && filled(p1, grid) && filled(p1.Add(side), grid) && filled(p0.Add(side), grid)
 }
