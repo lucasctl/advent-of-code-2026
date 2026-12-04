@@ -86,7 +86,7 @@ func TestPossibleWithNInstructions(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			assert.Equal(t, test.want, possibleWithNInstructions(test.input, test.n))
+			assert.Equal(t, test.want, hasPeriod(test.input, test.n))
 		})
 	}
 }

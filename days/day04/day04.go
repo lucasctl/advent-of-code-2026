@@ -9,43 +9,47 @@ import (
 	"github.com/lucasctl/advent-of-code-2026/internal/aoc"
 )
 
-// Part1 solves the first half of the puzzle.
+// Part1 sums the minimum number of instructions over every line.
 func Part1(input string) int {
 	total := 0
 	for _, line := range aoc.Lines(input) {
-		total += minInstructions(line)
+		total += minPeriod(line)
 	}
 	return total
 }
 
-// Part2 solves the second half, unlocked after Part1 is accepted.
+// Part2 returns the minimum number of instructions for all lines joined,
+// with whitespace removed.
 func Part2(input string) int {
-	combined := strings.ReplaceAll(strings.Join(aoc.Lines(input), ""), " ", "")
-	return minInstructions(combined)
+	return minPeriod(strings.Join(strings.Fields(input), ""))
 }
 
-func minInstructions(input string) int {
-	for i := 1; i <= len(input); i++ {
-		if possibleWithNInstructions(input, i) {
-			return i
+// minPeriod returns the smallest n for which s has period n, treating '?'
+// as a wildcard.
+func minPeriod(s string) int {
+	for n := 1; n <= len(s); n++ {
+		if hasPeriod(s, n) {
+			return n
 		}
 	}
-	return len(input)
+	// Unreachable for non-empty s: every string has period len(s).
+	return len(s)
 }
 
-func possibleWithNInstructions(input string, n int) bool {
-	if len(input) < n {
-		return false
-	}
+// hasPeriod reports whether every column s[i], s[i+n], s[i+2n], ... holds at
+// most one distinct non-'?' byte.
+func hasPeriod(s string, n int) bool {
 	for i := range n {
-		values := make(map[byte]bool)
-		values[input[i]] = true
-		for j := i + n; j < len(input); j += n {
-			values[input[j]] = true
-		}
-		delete(values, '?')
-		if len(values) > 1 {
-			return false
+		var seen byte
+		for j := i; j < len(s); j += n {
+			c := s[j]
+			if c == '?' {
+				continue
+			}
+			if seen != 0 && c != seen {
+				return false
+			}
+			seen = c
 		}
 	}
 	return true
