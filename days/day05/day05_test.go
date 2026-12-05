@@ -10,10 +10,7 @@ import (
 const day = 5
 
 // Paste the example from the puzzle page here. The leading newline is
-// stripped, so the text starts on its own line. Delete the nolint line once a
-// row below uses it.
-//
-//nolint:unused // only the commented rows below use it so far
+// stripped, so the text starts on its own line.
 var example = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
 // One row per check. A part with no row is not checked, so fill them in as you
@@ -57,7 +54,7 @@ func TestApply(t *testing.T) {
 		{name: "append-one", operation: operationAppend{value: 1}, value: 1, want: 11},
 		{name: "multiply", operation: operationMultiply{value: 2}, value: 3, want: 6},
 		{name: "divide", operation: operationDivide{value: 2}, value: 4, want: 2},
-		{name: "replace", operation: operationReplace{old: 1, new: 2}, value: 12341234, want: 22342234},
+		{name: "replace", operation: operationReplace{from: 1, to: 2}, value: 12341234, want: 22342234},
 		{name: "octal-123", operation: operationOctal{}, value: 123, want: 173},
 		{name: "octal-173", operation: operationOctal{}, value: 173, want: 255},
 		{name: "backspace-zero", operation: operationBackspace{}, value: 0, want: 0},
@@ -81,7 +78,7 @@ func TestParseOperation(t *testing.T) {
 		{name: "append", operation: "[123]", want: operationAppend{value: 123}},
 		{name: "multiply", operation: "[*234]", want: operationMultiply{value: 234}},
 		{name: "divide", operation: "[/234]", want: operationDivide{value: 234}},
-		{name: "replace", operation: "[12->92]", want: operationReplace{old: 12, new: 92}},
+		{name: "replace", operation: "[12->92]", want: operationReplace{from: 12, to: 92}},
 		{name: "octal", operation: "[oct]", want: operationOctal{}},
 		{name: "backspace", operation: "[bksp]", want: operationBackspace{}},
 	}
@@ -100,8 +97,15 @@ func TestParseInput(t *testing.T) {
 		want  []operation
 	}{
 		{name: "single", input: "[123]", want: []operation{operationAppend{value: 123}}},
-		{name: "multiple", input: "[123] [*234] [/234] [12->92] [oct] [bksp]", want: []operation{operationAppend{value: 123}, operationMultiply{value: 234}, operationDivide{value: 234}, operationReplace{old: 12, new: 92}, operationOctal{}, operationBackspace{}}},
-		{name: "example", input: example, want: []operation{operationAppend{value: 9}, operationMultiply{value: 9}, operationDivide{value: 2}, operationReplace{old: 1, new: 9}, operationOctal{}, operationBackspace{}}},
+		{name: "trailing newline", input: "[123] [oct]\n", want: []operation{operationAppend{value: 123}, operationOctal{}}},
+		{name: "example", input: example, want: []operation{
+			operationAppend{value: 9},
+			operationMultiply{value: 9},
+			operationDivide{value: 2},
+			operationReplace{from: 1, to: 9},
+			operationOctal{},
+			operationBackspace{},
+		}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

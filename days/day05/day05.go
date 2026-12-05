@@ -4,64 +4,61 @@
 package day05
 
 import (
+	"math"
 	"strconv"
 	"strings"
+
+	"github.com/lucasctl/advent-of-code-2026/internal/aoc"
+)
+
+const (
+	// part1Rounds is how many times Part1 applies the operations.
+	part1Rounds = 3
+	// maxValue is the largest number Part2 keeps: anything with more than 4
+	// digits is dropped.
+	maxValue = 9999
+	// unbounded lets Part2 run until nothing new turns up.
+	unbounded = math.MaxInt
 )
 
 // Part1 solves the first half of the puzzle.
 func Part1(input string) int {
-	seen := map[int]bool{0: true}
-	operations := parseInput(input)
-	total := 0
-	for range 3 {
-		newlySeen := map[int]bool{}
-		for k := range seen {
-			for _, operation := range operations {
-				newlySeen[operation.apply(k)] = true
-			}
-		}
-		for k := range newlySeen {
-			seen[k] = true
-		}
-	}
-	for k := range seen {
-		total += k
-	}
-	return total
+	return sum(reachable(parseInput(input), part1Rounds, func(int) bool { return true }))
 }
-
-// maxValue is the largest number Part2 keeps: anything with more than 4 digits
-// is dropped.
-const maxValue = 9999
 
 // Part2 solves the second half, unlocked after Part1 is accepted.
 func Part2(input string) int {
+	return sum(reachable(parseInput(input), unbounded, func(n int) bool { return 0 <= n && n <= maxValue }))
+}
+
+// reachable returns every number that can be made from 0 by applying the
+// operations at most rounds times, counting only numbers that keep accepts. It
+// stops early once a round finds nothing new.
+func reachable(operations []operation, rounds int, keep func(int) bool) map[int]bool {
 	seen := map[int]bool{0: true}
-	operations := parseInput(input)
-	total := 0
-	for {
-		newlySeen := map[int]bool{}
-		for k := range seen {
-			for _, operation := range operations {
-				next := operation.apply(k)
-				if next >= 0 && next <= maxValue {
-					newlySeen[next] = true
+	frontier := []int{0}
+	for range rounds {
+		var next []int
+		for _, n := range frontier {
+			for _, op := range operations {
+				if m := op.apply(n); keep(m) && !seen[m] {
+					seen[m] = true
+					next = append(next, m)
 				}
 			}
 		}
-		added := false
-		for k := range newlySeen {
-			if !seen[k] {
-				seen[k] = true
-				added = true
-			}
-		}
-		if !added {
+		if len(next) == 0 {
 			break
 		}
+		frontier = next
 	}
-	for k := range seen {
-		total += k
+	return seen
+}
+
+func sum(set map[int]bool) int {
+	total := 0
+	for n := range set {
+		total += n
 	}
 	return total
 }
@@ -95,29 +92,19 @@ func (o operationDivide) apply(value int) int {
 }
 
 type operationReplace struct {
-	old int
-	new int
+	from int
+	to   int
 }
 
 func (o operationReplace) apply(value int) int {
-	valueString := strconv.Itoa(value)
-	newValue, _ := strconv.Atoi(strings.ReplaceAll(valueString, strconv.Itoa(o.old), strconv.Itoa(o.new)))
-	return newValue
+	replaced := strings.ReplaceAll(strconv.Itoa(value), strconv.Itoa(o.from), strconv.Itoa(o.to))
+	return aoc.MustAtoi(replaced)
 }
 
 type operationOctal struct{}
 
 func (o operationOctal) apply(value int) int {
-	quotient := value
-	result := 0
-	place := 1
-	for quotient > 0 {
-		remainder := quotient % 8
-		quotient /= 8
-		result += remainder * place
-		place *= 10
-	}
-	return result
+	return aoc.MustAtoi(strconv.FormatInt(int64(value), 8))
 }
 
 type operationBackspace struct{}
@@ -126,49 +113,32 @@ func (o operationBackspace) apply(value int) int {
 	return value / 10
 }
 
-func parseOperation(operation string) operation {
-	operation = strings.Trim(operation, "[]")
+func parseOperation(token string) operation {
+	token = strings.Trim(token, "[]")
 
-	if operation == "bksp" {
+	switch token {
+	case "bksp":
 		return operationBackspace{}
-	} else if operation == "oct" {
+	case "oct":
 		return operationOctal{}
-	} else if strings.HasPrefix(operation, "*") {
-		multiplier, err := strconv.Atoi(operation[1:])
-		if err != nil {
-			panic(err)
-		}
-		return operationMultiply{value: multiplier}
-	} else if strings.HasPrefix(operation, "/") {
-		divisor, err := strconv.Atoi(operation[1:])
-		if err != nil {
-			panic(err)
-		}
-		return operationDivide{value: divisor}
-	} else if strings.Contains(operation, "->") {
-		parts := strings.Split(operation, "->")
-		old, err := strconv.Atoi(parts[0])
-		if err != nil {
-			panic(err)
-		}
-		new, err := strconv.Atoi(parts[1])
-		if err != nil {
-			panic(err)
-		}
-		return operationReplace{old: old, new: new}
-	} else {
-		value, err := strconv.Atoi(operation)
-		if err != nil {
-			panic(err)
-		}
-		return operationAppend{value: value}
 	}
+	if rest, ok := strings.CutPrefix(token, "*"); ok {
+		return operationMultiply{value: aoc.MustAtoi(rest)}
+	}
+	if rest, ok := strings.CutPrefix(token, "/"); ok {
+		return operationDivide{value: aoc.MustAtoi(rest)}
+	}
+	if from, to, ok := strings.Cut(token, "->"); ok {
+		return operationReplace{from: aoc.MustAtoi(from), to: aoc.MustAtoi(to)}
+	}
+	return operationAppend{value: aoc.MustAtoi(token)}
 }
 
 func parseInput(input string) []operation {
-	operations := []operation{}
-	for _, operation := range strings.Split(strings.TrimSuffix(input, "\n"), " ") {
-		operations = append(operations, parseOperation(operation))
+	tokens := strings.Fields(input)
+	operations := make([]operation, len(tokens))
+	for i, token := range tokens {
+		operations[i] = parseOperation(token)
 	}
 	return operations
 }
