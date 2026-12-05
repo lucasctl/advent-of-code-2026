@@ -12,7 +12,7 @@ My solutions to [Advent of Code 2026](https://adventofcode.com/2026), in Go. Lik
 | [2](https://adventofcode.com/2026/day/2) | ⭐ | ⭐ | modular wheel distance + greedy farthest pick |
 | [3](https://adventofcode.com/2026/day/3) | ⭐ | ⭐ | grid scan from every corner, side vector and its rotation |
 | [4](https://adventofcode.com/2026/day/4) | ⭐ | ⭐ | smallest period, `?` as wildcard |
-| [5](https://adventofcode.com/2026/day/5) | | | |
+| [5](https://adventofcode.com/2026/day/5) | ⭐ | ⭐ | breadth-first over reachable numbers, stop when nothing new, cap at 4 digits |
 | [6](https://adventofcode.com/2026/day/6) | | | |
 | [7](https://adventofcode.com/2026/day/7) | | | |
 | [8](https://adventofcode.com/2026/day/8) | | | |
