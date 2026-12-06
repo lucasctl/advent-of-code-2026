@@ -70,8 +70,13 @@ func TestParseInput(t *testing.T) {
 	}, parseInput(example))
 }
 
-func TestGetBoundaryNodes(t *testing.T) {
-	assert.ElementsMatch(t, []int{1, 2, 3, 4, 5, 7, 8, 9}, getBoundaryNodes(parseInput(example)))
+func TestBoundaryNodes(t *testing.T) {
+	assert.Equal(t, []int{1, 2, 3, 4, 5, 7, 8, 9}, boundaryNodes(parseInput(example)))
+}
+
+func TestInnermostNode(t *testing.T) {
+	assert.Equal(t, 6, innermostNode(parseInput(example)))
+	assert.Equal(t, -1, innermostNode(Edges{}))
 }
 
 func TestDistancesFrom(t *testing.T) {
@@ -88,15 +93,19 @@ func TestDistancesFrom(t *testing.T) {
 	}, distancesFrom(parseInput(example), 1))
 }
 
-func TestGetCorners(t *testing.T) {
-	assert.ElementsMatch(t, []int{4, 2, 3, 7}, getCorners(parseInput(example)))
+func TestCornerNodes(t *testing.T) {
+	assert.Equal(t, []int{2, 3, 4, 7}, cornerNodes(parseInput(example)))
 }
 
-func TestGetCoordinates(t *testing.T) {
-	assert.Equal(t, []int{2, 0}, getCoordinates(3, map[int]int{0: 0, 1: 1, 2: 1, 3: 2}, map[int]int{1: 0, 2: 1, 3: 1, 4: 2}, 3))
+func TestFrameCoordinates(t *testing.T) {
+	f := frame{
+		fromA: map[int]int{0: 0, 1: 1, 2: 1, 3: 2},
+		fromB: map[int]int{1: 0, 2: 1, 3: 1, 4: 2},
+		side:  3,
+	}
+	assert.Equal(t, aoc.Point{X: 2, Y: 0}, f.coordinates(3))
 }
 
-func TestGetDistancesFromCorners(t *testing.T) {
-	_, _, shortestDistance := getDistancesFromCorners(parseInput(example))
-	assert.Equal(t, 2, shortestDistance)
+func TestNewFrame(t *testing.T) {
+	assert.Equal(t, 2, newFrame(parseInput(example)).side)
 }
